@@ -1,0 +1,18 @@
+{% extends "notes/base.html" %}
+
+{% block title %}
+    Home
+{% endblock title %}
+
+{% block content %}
+    <ul>
+        {% for note in notes %}
+            <li>{{ note.title }}</li>
+            <p>{{ note.content }}</p>
+        {% empty %}
+            <p>No notes found.</p>
+        {% endfor %}
+    </ul>
+   
+{% endblock content %}
+
