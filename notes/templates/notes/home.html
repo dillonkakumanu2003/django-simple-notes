@@ -5,6 +5,8 @@
 {% endblock title %}
 
 {% block content %}
+    <a href="{% url "add-note-page" %}">Add Note</a>
+
     <ul>
         {% for note in notes %}
             <li>{{ note.title }}</li>
