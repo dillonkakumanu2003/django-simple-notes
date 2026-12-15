@@ -6,11 +6,23 @@
 
 {% block content %}
     <a href="{% url "add-note-page" %}">Add Note</a>
+    <form 
+        onsubmit="return confirm('This action cannot be undone!')" 
+        method="post" 
+        action="{% url "delete-all-notes" %}">
+            {% csrf_token %}
+            <button>Delete All Notes</button>
+        </form>
 
     <ul>
         {% for note in notes %}
-            <li>{{ note.title }}</li>
-            <p>{{ note.content }}</p>
+            <li><strong>{{ note.title }}</strong></li>
+            <p>- {{ note.content }}</p>
+
+            <form method="post" action="{% url "delete-note" note.pk %}">
+                {% csrf_token %}
+                <button>Delete</button>
+            </form>
         {% empty %}
             <p>No notes found.</p>
         {% endfor %}
