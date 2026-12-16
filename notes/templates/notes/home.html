@@ -1,32 +1,67 @@
-{% extends "notes/base.html" %}
+{% extends "notes/base.html" %} 
 
-{% block title %}
-    Home
-{% endblock title %}
+{% block title %} Home {% endblock title %} 
 
 {% block content %}
-    <a href="{% url "add-note-page" %}">Add Note</a>
-    <form 
-        onsubmit="return confirm('This action cannot be undone!')" 
-        method="post" 
-        action="{% url "delete-all-notes" %}">
-            {% csrf_token %}
-            <button>Delete All Notes</button>
+
+<div class="d-flex gap-2 mb-4 align-items-center">
+  <a href="{% url 'add-note-page' %}" class="btn btn-primary mt-3"> Add Note </a>
+
+  <form
+    onsubmit="return confirm('This action cannot be undone!');"
+    method="post"
+    action="{% url 'delete-all-notes' %}"
+  >
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-outline-danger mt-3">Clear All</button>
+  </form>
+</div>
+
+<div class="accordion" id="notesAccordion">
+  {% for note in notes %}
+  <div class="accordion-item">
+    <!-- Note Title -->
+    <h2 class="accordion-header" id="heading-{{ note.pk }}">
+      <button
+        class="accordion-button collapsed"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#note-{{ note.pk }}"
+        aria-expanded="false"
+        aria-controls="note-{{ note.pk }}"
+      >
+        {{ note.title }}
+      </button>
+    </h2>
+
+    <!-- Note Content -->
+    <div
+      id="note-{{ note.pk }}"
+      class="accordion-collapse collapse"
+      aria-labelledby="heading-{{ note.pk }}"
+      data-bs-parent="#notesAccordion"
+    >
+      <div class="accordion-body">
+        <p class="text-break">{{ note.content|linebreaksbr }}</p>
+
+        <!-- Delete Note -->
+        <form method="post" action="{% url 'delete-note' note.pk %}">
+          {% csrf_token %}
+
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            Delete
+          </button>
         </form>
+      </div>
+    </div>
+  </div>
 
-    <ul>
-        {% for note in notes %}
-            <li><strong>{{ note.title }}</strong></li>
-            <p>- {{ note.content }}</p>
+  {% empty %}
 
-            <form method="post" action="{% url "delete-note" note.pk %}">
-                {% csrf_token %}
-                <button>Delete</button>
-            </form>
-        {% empty %}
-            <p>No notes found.</p>
-        {% endfor %}
-    </ul>
-   
+  <div>No notes found.</div>
+
+  {% endfor %}
+</div>
+
 {% endblock content %}
-
